@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Unit 2 — Android UI Quiz & Games</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #0d0f14;
+  --surface: #161a22;
+  --surface2: #1e2330;
+  --border: #2a3040;
+  --accent: #00e5a0;
+  --accent2: #7c6ff7;
+  --accent3: #ff6b6b;
+  --accent4: #ffd93d;
+  --text: #e8eaf0;
+  --muted: #6b7280;
+  --success: #00e5a0;
+  --error: #ff6b6b;
+  --warning: #ffd93d;
+  --mono: 'Space Mono', monospace;
+  --sans: 'DM Sans', sans-serif;
+  --grid-line: rgba(0,229,160,0.03);
+  --nav-bg: rgba(13,15,20,0.9);
+  --code-bg: #0a0c10;
+}
+
+body[data-theme='light'] {
+  --bg: #f6f8fc;
+  --surface: #ffffff;
+  --surface2: #edf2ff;
+  --border: #cfd6e6;
+  --accent: #00956b;
+  --accent2: #3956d2;
+  --accent3: #d34f4f;
+  --accent4: #d7a500;
+  --text: #141823;
+  --muted: #4b5566;
+  --success: #0a8f67;
+  --error: #c23a3a;
+  --warning: #b28700;
+  --grid-line: rgba(0,149,107,0.08);
+  --nav-bg: rgba(246,248,252,0.94);
+  --code-bg: #f0f4ff;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;overflow-x:hidden}
+
+/* BACKGROUND GRID */
+body::before{
+  content:'';position:fixed;inset:0;
+  background-image:linear-gradient(var(--grid-line) 1px,transparent 1px),linear-gradient(90deg,var(--grid-line) 1px,transparent 1px);
+  background-size:40px 40px;pointer-events:none;z-index:0;
+}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:100;background:var(--nav-bg);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 24px;display:flex;align-items:center;gap:4px;overflow-x:auto}
+.nav-btn{font-family:var(--mono);font-size:11px;padding:14px 18px;background:none;border:none;color:var(--muted);cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;transition:all .2s;letter-spacing:.05em}
+.nav-btn.active{color:var(--accent);border-bottom-color:var(--accent)}
+.nav-btn:hover{color:var(--text)}
+.mode-toggle{margin-left:auto;font-family:var(--mono);font-size:10px;padding:8px 12px;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:4px;cursor:pointer;letter-spacing:.08em;white-space:nowrap}
+.mode-toggle:hover{border-color:var(--accent);color:var(--accent)}
+
+/* HERO */
+.hero{position:relative;z-index:1;text-align:center;padding:60px 24px 40px;overflow:hidden}
+.hero-tag{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.15em;color:var(--accent);border:1px solid var(--accent);padding:4px 12px;border-radius:2px;margin-bottom:20px;text-transform:uppercase}
+.hero h1{font-family:var(--mono);font-size:clamp(24px,5vw,48px);font-weight:700;line-height:1.1;margin-bottom:12px}
+.hero h1 span{color:var(--accent)}
+.hero p{color:var(--muted);font-size:15px;max-width:500px;margin:0 auto 32px}
+.score-bar{display:flex;justify-content:center;gap:24px;flex-wrap:wrap}
+.score-pill{background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:10px 20px;font-family:var(--mono);font-size:12px;letter-spacing:.05em}
+.score-pill span{color:var(--accent);font-size:18px;font-weight:700;display:block}
+
+/* SECTION */
+.section{display:none;position:relative;z-index:1;padding:24px;max-width:860px;margin:0 auto}
+.section.active{display:block}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:24px;margin-bottom:16px;transition:border-color .2s}
+.card:hover{border-color:var(--border)}
+
+/* QUIZ */
+.q-number{font-family:var(--mono);font-size:10px;color:var(--accent);letter-spacing:.1em;margin-bottom:8px}
+.q-text{font-size:16px;font-weight:500;line-height:1.5;margin-bottom:20px}
+.options{display:grid;gap:10px}
+.opt-btn{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:12px 16px;border-radius:6px;cursor:pointer;text-align:left;font-family:var(--sans);font-size:14px;transition:all .15s;display:flex;gap:10px;align-items:flex-start}
+.opt-btn:hover:not(:disabled){border-color:var(--accent2);background:rgba(124,111,247,0.1)}
+.opt-btn.correct{border-color:var(--success);background:rgba(0,229,160,0.12);color:var(--success)}
+.opt-btn.wrong{border-color:var(--error);background:rgba(255,107,107,0.12);color:var(--error)}
+.opt-btn:disabled{cursor:default}
+.opt-label{font-family:var(--mono);font-size:11px;color:var(--accent2);min-width:20px;font-weight:700;margin-top:1px}
+.explain{margin-top:14px;padding:12px 14px;background:rgba(0,229,160,0.06);border-left:3px solid var(--accent);border-radius:0 6px 6px 0;font-size:13px;color:var(--muted);line-height:1.6;display:none}
+.explain.show{display:block}
+.q-nav{display:flex;justify-content:space-between;align-items:center;margin-top:20px;flex-wrap:wrap;gap:12px}
+.btn{font-family:var(--mono);font-size:12px;padding:10px 20px;border-radius:4px;cursor:pointer;border:none;letter-spacing:.05em;transition:all .15s}
+.btn-primary{background:var(--accent);color:#000;font-weight:700}
+.btn-primary:hover{background:#00ffb3}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--muted)}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+.progress-bar{height:3px;background:var(--border);border-radius:2px;margin-bottom:24px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));transition:width .4s ease}
+
+/* FLASHCARDS */
+.flashcard-scene{perspective:1000px;height:220px;margin-bottom:20px;cursor:pointer}
+.flashcard{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .5s ease}
+.flashcard.flipped{transform:rotateY(180deg)}
+.card-face{position:absolute;inset:0;backface-visibility:hidden;background:var(--surface);border:1px solid var(--border);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center}
+.card-face.back{transform:rotateY(180deg);background:var(--surface2);border-color:var(--accent2)}
+.card-tag{font-family:var(--mono);font-size:9px;letter-spacing:.15em;color:var(--accent);text-transform:uppercase;margin-bottom:10px}
+.card-content{font-size:17px;font-weight:500;line-height:1.5}
+.card-back-content{font-size:14px;color:var(--muted);line-height:1.7}
+.fc-nav{display:flex;align-items:center;gap:12px;justify-content:center;flex-wrap:wrap}
+.fc-counter{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.flip-hint{font-family:var(--mono);font-size:10px;color:var(--muted);text-align:center;margin-bottom:8px;letter-spacing:.08em}
+
+/* MATCH GAME */
+.match-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-bottom:20px}
+.match-card{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:12px;cursor:pointer;font-size:12px;line-height:1.4;min-height:60px;display:flex;align-items:center;justify-content:center;text-align:center;transition:all .15s;font-family:var(--sans);color:var(--text)}
+.match-card:hover:not(.matched):not(.selected){border-color:var(--accent2);transform:translateY(-2px)}
+.match-card.selected{border-color:var(--accent);background:rgba(0,229,160,0.1);color:var(--accent)}
+.match-card.matched{border-color:var(--success);background:rgba(0,229,160,0.08);color:var(--success);cursor:default;opacity:.6}
+.match-card.wrong-flash{border-color:var(--error);background:rgba(255,107,107,0.15);animation:shake .3s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.match-status{font-family:var(--mono);font-size:12px;color:var(--muted);margin-bottom:12px}
+
+/* TRUE/FALSE */
+.tf-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:28px;text-align:center;margin-bottom:20px}
+.tf-statement{font-size:17px;font-weight:500;line-height:1.5;margin-bottom:24px}
+.tf-buttons{display:flex;gap:16px;justify-content:center}
+.tf-btn{font-family:var(--mono);font-size:14px;font-weight:700;padding:14px 36px;border-radius:6px;cursor:pointer;border:2px solid;transition:all .15s}
+.tf-true{background:transparent;border-color:var(--success);color:var(--success)}
+.tf-true:hover:not(:disabled){background:rgba(0,229,160,0.15)}
+.tf-false{background:transparent;border-color:var(--error);color:var(--error)}
+.tf-false:hover:not(:disabled){background:rgba(255,107,107,0.15)}
+.tf-btn.correct-ans{background:rgba(0,229,160,0.2);border-color:var(--success)}
+.tf-btn.wrong-ans{background:rgba(255,107,107,0.2);border-color:var(--error)}
+.tf-btn:disabled{cursor:default}
+
+/* CODE FILL */
+.code-block{background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:20px;font-family:var(--mono);font-size:13px;line-height:1.8;margin-bottom:16px;white-space:pre-wrap;color:var(--muted)}
+.code-blank{display:inline-block;border-bottom:2px solid var(--accent2);min-width:80px;color:var(--accent);background:rgba(124,111,247,0.1);padding:1px 8px;border-radius:3px;cursor:pointer;font-family:var(--mono)}
+.blank-options{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.blank-opt{font-family:var(--mono);font-size:12px;padding:6px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:4px;cursor:pointer;color:var(--text);transition:all .15s}
+.blank-opt:hover{border-color:var(--accent2);color:var(--accent2)}
+.blank-opt.used{opacity:.3;cursor:default}
+
+/* PUZZLE */
+.puzzle-word{font-family:var(--mono);font-size:30px;letter-spacing:.16em;text-align:center;color:var(--accent2);margin-bottom:14px}
+.puzzle-hint{font-size:14px;color:var(--muted);text-align:center;margin-bottom:18px}
+.puzzle-meta{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--muted);text-align:center;margin-bottom:16px}
+.puzzle-input{width:100%;padding:12px 14px;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:6px;font-family:var(--mono);font-size:14px;margin-bottom:12px;letter-spacing:.04em;text-transform:uppercase}
+.puzzle-actions{display:flex;gap:10px;flex-wrap:wrap}
+.ws-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;margin:12px 0 14px}
+.ws-grid.reveal-focus .ws-cell{opacity:.25}
+.ws-grid.reveal-focus .ws-cell.found,.ws-grid.reveal-focus .ws-cell.revealed{opacity:1}
+.ws-cell{aspect-ratio:1/1;border:1px solid var(--border);background:var(--surface2);border-radius:4px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:12px;font-weight:700;color:var(--text);cursor:pointer;user-select:none;transition:all .12s}
+.ws-cell:hover{border-color:var(--accent2)}
+.ws-cell.selected{border-color:var(--accent4);background:rgba(255,217,61,0.2);color:var(--accent4)}
+.ws-cell.found{border-color:var(--success);background:rgba(0,229,160,0.38);color:#003426;box-shadow:0 0 0 1px rgba(0,229,160,.75) inset}
+.ws-cell.revealed{border-color:var(--success);background:rgba(0,229,160,0.4);color:#003426;box-shadow:0 0 0 2px var(--success) inset,0 0 10px rgba(0,229,160,.65);transform:scale(1.08);opacity:1!important;z-index:1;position:relative}
+.ws-wordlist{display:flex;flex-wrap:wrap;gap:8px}
+.ws-word{font-family:var(--mono);font-size:11px;padding:6px 10px;border-radius:3px;border:1px solid var(--border);color:var(--muted);background:var(--surface2)}
+.ws-word.done{border-color:var(--success);color:var(--success);text-decoration:line-through}
+
+/* RESULTS */
+.result-card{text-align:center;padding:40px 24px}
+.result-score{font-family:var(--mono);font-size:56px;font-weight:700;color:var(--accent);line-height:1}
+.result-label{font-size:14px;color:var(--muted);margin:8px 0 24px}
+.result-msg{font-size:18px;font-weight:500;margin-bottom:8px}
+.badges{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:20px 0}
+.badge{font-family:var(--mono);font-size:10px;padding:6px 14px;border-radius:2px;letter-spacing:.1em}
+.badge-gold{background:rgba(255,217,61,0.15);border:1px solid var(--warning);color:var(--warning)}
+.badge-green{background:rgba(0,229,160,0.12);border:1px solid var(--success);color:var(--success)}
+.badge-purple{background:rgba(124,111,247,0.12);border:1px solid var(--accent2);color:var(--accent2)}
+
+/* LEADERBOARD */
+.lb-row{display:flex;align-items:center;gap:14px;padding:10px 14px;border-radius:6px;margin-bottom:8px;background:var(--surface2);border:1px solid var(--border)}
+.lb-rank{font-family:var(--mono);font-size:14px;font-weight:700;width:28px;color:var(--muted)}
+.lb-rank.first{color:var(--warning)}
+.lb-rank.second{color:var(--text)}
+.lb-rank.third{color:var(--accent2)}
+.lb-name{flex:1;font-weight:500}
+.lb-score{font-family:var(--mono);font-size:13px;color:var(--accent)}
+
+/* UTILS */
+.section-title{font-family:var(--mono);font-size:11px;letter-spacing:.15em;color:var(--accent);text-transform:uppercase;margin-bottom:20px;display:flex;align-items:center;gap:10px}
+.section-title::after{content:'';flex:1;height:1px;background:var(--border)}
+.toast{position:fixed;bottom:24px;right:24px;z-index:999;background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:12px 18px;font-family:var(--mono);font-size:12px;transform:translateY(80px);opacity:0;transition:all .3s;pointer-events:none}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{border-color:var(--success);color:var(--success)}
+.toast.error{border-color:var(--error);color:var(--error)}
+
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.section.active .card,.section.active .flashcard-scene,.section.active .tf-card{animation:fadeIn .3s ease}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <button class="nav-btn active" onclick="showSection('home')">🏠 Home</button>
+  <button class="nav-btn" onclick="showSection('mcq')">🧠 MCQ Quiz</button>
+  <button class="nav-btn" onclick="showSection('tf')">⚡ True/False</button>
+  <button class="nav-btn" onclick="showSection('flash')">🃏 Flashcards</button>
+  <button class="nav-btn" onclick="showSection('match')">🎯 Match Game</button>
+  <button class="nav-btn" onclick="showSection('puzzle')">🧩 Puzzle</button>
+  <button class="nav-btn" onclick="showSection('code')">💻 Code Fill</button>
+  <button class="nav-btn" onclick="showSection('scores')">🏆 Scores</button>
+  <button class="mode-toggle" id="mode-toggle" onclick="toggleTheme()">☀ LIGHT</button>
+</nav>
+
+<!-- HOME -->
+<div class="section active" id="home">
+  <div class="hero">
+    <div class="hero-tag">Unit 2 · Mobile Application Development</div>
+    <h1>Android UI<br/><span>Quiz & Games</span></h1>
+    <p>Test your knowledge of Views, Layouts, Orientation, Fragments, WebView and Data Persistence</p>
+    <div class="score-bar">
+      <div class="score-pill">MCQ Score<span id="home-mcq">—</span></div>
+      <div class="score-pill">T/F Score<span id="home-tf">—</span></div>
+      <div class="score-pill">Match<span id="home-match">—</span></div>
+      <div class="score-pill">Puzzle<span id="home-puzzle">—</span></div>
+      <div class="score-pill">Code Fill<span id="home-code">—</span></div>
+    </div>
+  </div>
+  <div style="max-width:860px;margin:0 auto;padding:0 24px 40px;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;position:relative;z-index:1">
+    <div class="card" style="cursor:pointer;border-color:var(--accent2)" onclick="showSection('mcq')">
+      <div style="font-size:28px;margin-bottom:10px">🧠</div>
+      <div style="font-family:var(--mono);font-size:12px;color:var(--accent2);margin-bottom:6px">MCQ QUIZ</div>
+      <div style="font-size:13px;color:var(--muted)">25 questions · Multiple choice · Timed</div>
+    </div>
+    <div class="card" style="cursor:pointer;border-color:var(--accent3)" onclick="showSection('tf')">
+      <div style="font-size:28px;margin-bottom:10px">⚡</div>
+      <div style="font-family:var(--mono);font-size:12px;color:var(--accent3);margin-bottom:6px">TRUE / FALSE</div>
+      <div style="font-size:13px;color:var(--muted)">15 statements · Fast-paced</div>
+    </div>
+    <div class="card" style="cursor:pointer;border-color:var(--accent4)" onclick="showSection('flash')">
+      <div style="font-size:28px;margin-bottom:10px">🃏</div>
+      <div style="font-family:var(--mono);font-size:12px;color:var(--accent4);margin-bottom:6px">FLASHCARDS</div>
+      <div style="font-size:13px;color:var(--muted)">20 cards · Flip to reveal</div>
+    </div>
+    <div class="card" style="cursor:pointer;border-color:var(--accent)" onclick="showSection('match')">
+      <div style="font-size:28px;margin-bottom:10px">🎯</div>
+      <div style="font-family:var(--mono);font-size:12px;color:var(--accent);margin-bottom:6px">MATCH GAME</div>
+      <div style="font-size:13px;color:var(--muted)">Pair terms with definitions</div>
+    </div>
+    <div class="card" style="cursor:pointer;border-color:var(--accent4)" onclick="showSection('puzzle')">
+      <div style="font-size:28px;margin-bottom:10px">🧩</div>
+      <div style="font-family:var(--mono);font-size:12px;color:var(--accent4);margin-bottom:6px">WORD PUZZLE</div>
+      <div style="font-size:13px;color:var(--muted)">Unscramble Android terms</div>
+    </div>
+    <div class="card" style="cursor:pointer;border-color:var(--accent2)" onclick="showSection('code')">
+      <div style="font-size:28px;margin-bottom:10px">💻</div>
+      <div style="font-family:var(--mono);font-size:12px;color:var(--accent2);margin-bottom:6px">CODE FILL</div>
+      <div style="font-size:13px;color:var(--muted)">Fill in the blanks in code</div>
+    </div>
+  </div>
+</div>
+
+<!-- MCQ QUIZ -->
+<div class="section" id="mcq">
+  <div class="section-title">MCQ Quiz — Android Unit 2</div>
+  <div class="progress-bar"><div class="progress-fill" id="mcq-progress" style="width:0%"></div></div>
+  <div id="mcq-area"></div>
+  <div class="q-nav">
+    <span id="mcq-counter" style="font-family:var(--mono);font-size:12px;color:var(--muted)"></span>
+    <button class="btn btn-primary" id="mcq-next" onclick="nextMCQ()" style="display:none">NEXT →</button>
+  </div>
+  <div id="mcq-result" style="display:none" class="card result-card">
+    <div class="result-score" id="mcq-final-score"></div>
+    <div class="result-label">Your Score</div>
+    <div class="result-msg" id="mcq-result-msg"></div>
+    <div class="badges" id="mcq-badges"></div>
+    <button class="btn btn-primary" onclick="restartMCQ()">RETRY QUIZ</button>
+  </div>
+</div>
+
+<!-- TRUE/FALSE -->
+<div class="section" id="tf">
+  <div class="section-title">True / False — Android Unit 2</div>
+  <div class="progress-bar"><div class="progress-fill" id="tf-progress" style="width:0%"></div></div>
+  <div id="tf-area"></div>
+  <div id="tf-result" style="display:none" class="card result-card">
+    <div class="result-score" id="tf-final-score"></div>
+    <div class="result-label">Your Score</div>
+    <div class="result-msg" id="tf-result-msg"></div>
+    <div class="badges" id="tf-badges"></div>
+    <button class="btn btn-primary" onclick="restartTF()">RETRY</button>
+  </div>
+</div>
+
+<!-- FLASHCARDS -->
+<div class="section" id="flash">
+  <div class="section-title">Flashcards — Tap to Flip</div>
+  <p class="flip-hint">↕ CLICK CARD TO FLIP · USE ARROWS TO NAVIGATE</p>
+  <div class="flashcard-scene" onclick="flipCard()">
+    <div class="flashcard" id="flashcard">
+      <div class="card-face front">
+        <div class="card-tag">CONCEPT</div>
+        <div class="card-content" id="fc-front"></div>
+      </div>
+      <div class="card-face back">
+        <div class="card-tag">ANSWER</div>
+        <div class="card-back-content" id="fc-back"></div>
+      </div>
+    </div>
+  </div>
+  <div class="fc-nav">
+    <button class="btn btn-ghost" onclick="prevCard()">← PREV</button>
+    <span class="fc-counter" id="fc-counter">1 / 20</span>
+    <button class="btn btn-ghost" onclick="nextCard()">NEXT →</button>
+  </div>
+  <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center" id="fc-dots"></div>
+</div>
+
+<!-- MATCH GAME -->
+<div class="section" id="match">
+  <div class="section-title">Match — Connect Terms to Definitions</div>
+  <div class="match-status" id="match-status">Select a term, then its matching definition</div>
+  <div class="match-grid" id="match-grid"></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <button class="btn btn-primary" onclick="checkMatch()">CHECK MATCH</button>
+    <button class="btn btn-ghost" onclick="newMatchRound()">NEW ROUND 🔀</button>
+  </div>
+  <div id="match-result" style="display:none;margin-top:16px" class="card result-card">
+    <div class="result-score" id="match-score"></div>
+    <div class="result-label">Pairs matched</div>
+    <button class="btn btn-primary" onclick="newMatchRound()">PLAY AGAIN</button>
+  </div>
+</div>
+
+<!-- PUZZLE -->
+<div class="section" id="puzzle">
+  <div class="section-title">Puzzle — 12x12 Android Word Search</div>
+  <div class="progress-bar"><div class="progress-fill" id="puzzle-progress" style="width:0%"></div></div>
+  <div id="puzzle-area"></div>
+  <div class="q-nav">
+    <span id="puzzle-counter" style="font-family:var(--mono);font-size:12px;color:var(--muted)"></span>
+    <button class="btn btn-primary" id="puzzle-next" onclick="newPuzzleGrid()" style="display:none">NEW GRID</button>
+  </div>
+  <div style="font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:10px">Score: <span id="puzzle-live-score">0</span></div>
+  <div id="puzzle-result" style="display:none" class="card result-card">
+    <div class="result-score" id="puzzle-final-score"></div>
+    <div class="result-label">Puzzle Score</div>
+    <div class="result-msg" id="puzzle-result-msg"></div>
+    <button class="btn btn-primary" onclick="restartPuzzle()">PLAY AGAIN</button>
+  </div>
+</div>
+
+<!-- CODE FILL -->
+<div class="section" id="code">
+  <div class="section-title">Code Fill — Complete the Android Code</div>
+  <div id="code-area"></div>
+  <div class="q-nav">
+    <span id="code-counter" style="font-family:var(--mono);font-size:12px;color:var(--muted)"></span>
+    <button class="btn btn-primary" id="code-next" onclick="nextCode()" style="display:none">NEXT →</button>
+  </div>
+  <div id="code-result" style="display:none" class="card result-card">
+    <div class="result-score" id="code-final-score"></div>
+    <div class="result-label">Code Blanks Filled Correctly</div>
+    <div class="result-msg" id="code-result-msg"></div>
+    <button class="btn btn-primary" onclick="restartCode()">TRY AGAIN</button>
+  </div>
+</div>
+
+<!-- SCORES -->
+<div class="section" id="scores">
+  <div class="section-title">Your Scores</div>
+  <div id="scores-list"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ============ DATA ============
+
+const MCQ = [
+  {q:"What method in Android loads the XML layout into an Activity?",opts:["setLayout()","loadXML()","setContentView()","inflateLayout()"],ans:2,exp:"setContentView(R.layout.activity_main) is called inside onCreate() to load the XML layout file."},
+  {q:"Which XML attribute in LinearLayout controls whether children are arranged horizontally or vertically?",opts:["android:gravity","android:layout_weight","android:orientation","android:layout_gravity"],ans:2,exp:"android:orientation defines the layout direction of LinearLayout children (horizontal or vertical)."},
+  {q:"What is the basic building block of Android UI?",opts:["Activity","Fragment","View","Layout"],ans:2,exp:"A View is the basic building block — it represents a single UI element like a Button, TextView, or ImageView."},
+  {q:"Which ViewGroup arranges children in a single row or column?",opts:["RelativeLayout","ConstraintLayout","LinearLayout","FrameLayout"],ans:2,exp:"LinearLayout arranges views in a single direction — either vertical (column) or horizontal (row)."},
+  {q:"Which layout positions views relative to the parent or other views?",opts:["LinearLayout","RelativeLayout","TableLayout","ScrollView"],ans:1,exp:"RelativeLayout positions views relative to the parent container or relative to other sibling views."},
+  {q:"What happens to an Activity when the device is rotated?",opts:["It pauses","It is destroyed and recreated","Nothing changes","It goes to background"],ans:1,exp:"On rotation, Android destroys the current Activity and creates a new instance, calling onCreate() again."},
+  {q:"Which method is used to save data before an Activity is destroyed on rotation?",opts:["onPause()","onStop()","onSaveInstanceState()","onDestroy()"],ans:2,exp:"onSaveInstanceState() is called before the Activity is destroyed, allowing you to save UI state data in a Bundle."},
+  {q:"Which storage type uses key-value pairs for simple app settings?",opts:["SQLite","SharedPreferences","FileSystem","ContentProvider"],ans:1,exp:"SharedPreferences stores small amounts of data as key-value pairs — perfect for settings like dark mode, language, etc."},
+  {q:"What class must you extend to manage SQLite database creation?",opts:["DatabaseManager","SQLiteDatabase","SQLiteOpenHelper","DBHandler"],ans:2,exp:"SQLiteOpenHelper is extended to manage database creation (onCreate) and version upgrades (onUpgrade)."},
+  {q:"Which layout stacks views on top of each other?",opts:["LinearLayout","RelativeLayout","ConstraintLayout","FrameLayout"],ans:3,exp:"FrameLayout stacks views on top of each other — the last view added appears on top."},
+  {q:"What does a ViewGroup do in Android?",opts:["Displays text","Acts as a container for Views","Handles network calls","Stores data"],ans:1,exp:"A ViewGroup is a container that holds and organizes other Views or ViewGroups, creating the UI hierarchy."},
+  {q:"Where are landscape-specific layout files stored in Android?",opts:["res/layout","res/layout-land","res/landscape","res/alternate"],ans:1,exp:"Android automatically loads res/layout-land/ for landscape orientation and res/layout/ for portrait."},
+  {q:"Which method in WebView loads a URL?",opts:["openUrl()","loadPage()","loadUrl()","fetchUrl()"],ans:2,exp:"webView.loadUrl('https://...') is used to load a URL inside a WebView component."},
+  {q:"What permission is required for WebView to load internet pages?",opts:["android.permission.WIFI","android.permission.INTERNET","android.permission.NETWORK","android.permission.WEB"],ans:1,exp:"<uses-permission android:name='android.permission.INTERNET'/> must be added to AndroidManifest.xml."},
+  {q:"What does RecyclerView require that ListView does not?",opts:["An ArrayAdapter","A ViewHolder pattern","A LayoutManager","Both B and C"],ans:3,exp:"RecyclerView mandates both a ViewHolder pattern (for view recycling) and a LayoutManager (to control arrangement)."},
+  {q:"Which Fragment type is used to display a dialog that survives screen rotation?",opts:["ListFragment","DialogFragment","PreferenceFragment","WebFragment"],ans:1,exp:"DialogFragment survives screen rotation because it is managed by the FragmentManager, unlike a regular AlertDialog."},
+  {q:"Which method in SQLite is called once when the database is first created?",opts:["onUpgrade()","onOpen()","onCreate()","onInit()"],ans:2,exp:"onCreate(db) is called exactly once — on first installation — where you run CREATE TABLE SQL statements."},
+  {q:"What object holds column values for INSERT/UPDATE in SQLite?",opts:["Bundle","Intent","ContentValues","Cursor"],ans:2,exp:"ContentValues is a key-value map that holds column names and their values for INSERT or UPDATE operations."},
+  {q:"Which Glide method keeps images in a circular frame?",opts:[".circle()","circleCrop()","roundImage()","circleTransform()"],ans:1,exp:"Glide's .circleCrop() transformation automatically crops and rounds the image into a circle."},
+  {q:"What is the use of setOnItemSelectedListener in a Spinner?",opts:["Sets the spinner color","Handles item selection events","Loads spinner data","Opens a dropdown"],ans:1,exp:"setOnItemSelectedListener handles the event when a user selects an item from the Spinner dropdown."},
+  {q:"Which LayoutManager in RecyclerView shows items in a Pinterest-style staggered grid?",opts:["LinearLayoutManager","GridLayoutManager","StaggeredGridLayoutManager","FlexLayoutManager"],ans:2,exp:"StaggeredGridLayoutManager creates a grid where items can have different heights, like Pinterest's layout."},
+  {q:"What attribute in Android fixes a view's orientation to portrait only?",opts:["android:fixOrientation","android:screenOrientation='portrait'","android:lockOrientation","android:mode='portrait'"],ans:1,exp:"In AndroidManifest.xml, android:screenOrientation='portrait' locks the Activity to portrait mode."},
+  {q:"Which adapter method must be overridden in RecyclerView to bind data to views?",opts:["onCreateViewHolder()","getItemCount()","onBindViewHolder()","bindData()"],ans:2,exp:"onBindViewHolder() is called for each visible item — here you set the data (text, images) on the views."},
+  {q:"SharedPreferences editor.apply() vs editor.commit() — what's the key difference?",opts:["apply() is synchronous","commit() is faster","apply() is asynchronous and non-blocking","They are identical"],ans:2,exp:"apply() writes changes asynchronously (non-blocking, preferred), while commit() is synchronous and returns true/false."},
+  {q:"In Android, what does R.layout.activity_main refer to?",opts:["A Java class file","The compiled XML layout resource","A drawable image","The string resources file"],ans:1,exp:"R.layout.activity_main is a reference to the compiled XML layout file at res/layout/activity_main.xml generated in the R class."},
+];
+
+const TF_DATA = [
+  {stmt:"setContentView() is called inside the onStart() method to load the UI layout.",ans:false,exp:"setContentView() is called inside onCreate(), not onStart()."},
+  {stmt:"A ViewGroup is a container that can hold other Views and ViewGroups.",ans:true,exp:"Correct! ViewGroups act as containers — e.g., LinearLayout holds TextViews and Buttons."},
+  {stmt:"ConstraintLayout is less flexible than RelativeLayout.",ans:false,exp:"ConstraintLayout is actually more flexible and efficient than RelativeLayout, reducing nested layouts."},
+  {stmt:"FrameLayout arranges views in a single row or column.",ans:false,exp:"LinearLayout arranges views in a row or column. FrameLayout stacks views on top of each other."},
+  {stmt:"When the screen rotates, Android destroys and recreates the Activity.",ans:true,exp:"Correct! Rotation triggers destroy + recreate, which is why onSaveInstanceState() is important."},
+  {stmt:"SharedPreferences can store complex objects like entire database tables.",ans:false,exp:"SharedPreferences only supports simple types: String, int, boolean, float, long. Use SQLite for complex data."},
+  {stmt:"RecyclerView's ViewHolder pattern improves scrolling performance.",ans:true,exp:"Correct! ViewHolder caches view references, avoiding expensive findViewById() calls on every scroll."},
+  {stmt:"WebView requires the INTERNET permission to load online content.",ans:true,exp:"Correct! Without <uses-permission android:name='android.permission.INTERNET'/>, WebView won't load URLs."},
+  {stmt:"SQLite's onCreate() method is called every time the app starts.",ans:false,exp:"onCreate() is called only once — when the database is first created (on first install or after data clear)."},
+  {stmt:"editor.apply() is synchronous and blocks the UI thread.",ans:false,exp:"apply() is asynchronous (non-blocking). commit() is synchronous. Use apply() for better performance."},
+  {stmt:"The res/layout-land/ folder contains layouts used in landscape orientation.",ans:true,exp:"Correct! Android automatically loads layout-land/ files when the device is in landscape mode."},
+  {stmt:"GridView requires you to implement a ViewHolder pattern like RecyclerView.",ans:false,exp:"GridView uses a BaseAdapter without a mandatory ViewHolder. RecyclerView makes ViewHolder mandatory."},
+  {stmt:"A Cursor object is returned by SQLite SELECT queries to iterate over results.",ans:true,exp:"Correct! You use cursor.moveToNext() to iterate and cursor.getString(index) to read column values."},
+  {stmt:"ContentValues is used to pass data for INSERT and UPDATE operations in SQLite.",ans:true,exp:"Correct! ContentValues maps column names to values, used with db.insert() and db.update()."},
+  {stmt:"DialogFragment does not survive screen orientation changes.",ans:false,exp:"DialogFragment survives rotation because it is managed by the FragmentManager — unlike a plain AlertDialog."},
+];
+
+const FLASHCARDS = [
+  {front:"What is a View in Android?",back:"The basic UI building block. Represents a rectangular area on screen (Button, TextView, ImageView). All views extend android.view.View."},
+  {front:"What is a ViewGroup?",back:"A container that holds and organizes Views or other ViewGroups. Creates the UI hierarchy (tree structure). Examples: LinearLayout, RelativeLayout."},
+  {front:"What does setContentView() do?",back:"Called in onCreate() to load an XML layout file and display the UI. e.g., setContentView(R.layout.activity_main)"},
+  {front:"LinearLayout vs RelativeLayout",back:"LinearLayout: arranges views in a single row or column.\nRelativeLayout: positions views relative to each other or the parent."},
+  {front:"What is ConstraintLayout?",back:"A flexible layout that uses constraint rules to position views relative to the screen or other views. Reduces nested layouts and improves performance."},
+  {front:"What happens on screen rotation?",back:"The Activity is destroyed and recreated. onCreate() is called again. Use onSaveInstanceState() or ViewModel to preserve data."},
+  {front:"SharedPreferences — when to use it?",back:"For small, simple key-value data like settings (dark mode, language, last login). Supports String, int, boolean, float, long types."},
+  {front:"SQLiteOpenHelper — key methods",back:"onCreate(db): called once on first install — create tables here.\nonUpgrade(db, old, new): called when DATABASE_VERSION increases."},
+  {front:"RecyclerView vs ListView",back:"RecyclerView: mandatory ViewHolder, LayoutManager required, DiffUtil support, better performance.\nListView: simpler but less efficient for large datasets."},
+  {front:"What is a Cursor in SQLite?",back:"Object returned by SELECT queries. Use moveToNext() to iterate rows, getString(index)/getInt(index) to read column values."},
+  {front:"WebView — key setup steps",back:"1. Add INTERNET permission in Manifest\n2. setJavaScriptEnabled(true)\n3. setWebViewClient() to keep links in-app\n4. loadUrl() to load a page"},
+  {front:"What is a Fragment?",back:"A reusable portion of UI that can be embedded in an Activity. Has its own lifecycle. Survives rotation when managed by FragmentManager."},
+  {front:"editor.apply() vs editor.commit()",back:"apply(): asynchronous, non-blocking, preferred.\ncommit(): synchronous, returns boolean, use only when you need confirmation."},
+  {front:"What are the 4 layout types?",back:"LinearLayout, RelativeLayout, ConstraintLayout, FrameLayout.\n+ TableLayout (rows/columns) and ScrollView (scrollable content)."},
+  {front:"What is ContentValues?",back:"A key-value map used to hold data for SQLite INSERT and UPDATE operations. Maps column names (strings) to values."},
+  {front:"Glide — what is it?",back:"An image loading library for Android. Key methods: .load(), .placeholder(), .error(), .circleCrop(), .override(w,h), .into(imageView)."},
+  {front:"onSaveInstanceState() — when is it called?",back:"Before the Activity is destroyed (e.g., on rotation). Used to save UI state in a Bundle so it can be restored in onCreate()."},
+  {front:"What is a Spinner?",back:"A dropdown selection widget. Uses ArrayAdapter to populate items. setOnItemSelectedListener() handles user selection events."},
+  {front:"What is StaggeredGridLayoutManager?",back:"A RecyclerView LayoutManager that creates Pinterest-style grids where items can have different heights in the same column."},
+  {front:"Portrait vs Landscape layouts",back:"res/layout/ → Portrait (default)\nres/layout-land/ → Landscape\nAndroid automatically loads the correct folder based on current orientation."},
+];
+
+const MATCH_PAIRS = [
+  {term:"setContentView()",def:"Loads XML layout in Activity"},
+  {term:"onSaveInstanceState()",def:"Saves data before rotation"},
+  {term:"LinearLayout",def:"Arranges views in row/column"},
+  {term:"FrameLayout",def:"Stacks views on top of each other"},
+  {term:"SharedPreferences",def:"Stores key-value settings"},
+  {term:"SQLiteOpenHelper",def:"Manages DB creation & upgrade"},
+  {term:"ContentValues",def:"Holds data for INSERT/UPDATE"},
+  {term:"Cursor",def:"Iterates SQLite SELECT results"},
+  {term:"ViewHolder",def:"Caches view refs in RecyclerView"},
+  {term:"loadUrl()",def:"Loads a URL in WebView"},
+];
+
+const CODE_QUESTIONS = [
+  {
+    title:"Load XML Layout in Activity",
+    before:`@Override
+protected void onCreate(Bundle savedInstanceState) {
+    super.onCreate(savedInstanceState);
+    `,blank:"setContentView",after:`(R.layout.activity_main);
+}`,
+    options:["setContentView","loadLayout","inflateXML","bindLayout"],
+    ans:"setContentView",
+    exp:"setContentView() is the correct method to load and display an XML layout in an Activity."
+  },
+  {
+    title:"Enable JavaScript in WebView",
+    before:`WebView wv = (WebView) findViewById(R.id.wv);
+wv.getSettings().`,blank:"setJavaScriptEnabled",after:`(true);
+wv.setWebViewClient(new WebViewClient());`,
+    options:["enableJS","allowScripts","setJavaScriptEnabled","turnOnJS"],
+    ans:"setJavaScriptEnabled",
+    exp:"getSettings().setJavaScriptEnabled(true) enables JavaScript execution in the WebView."
+  },
+  {
+    title:"Save to SharedPreferences",
+    before:`SharedPreferences prefs = getSharedPreferences("MyPrefs", MODE_PRIVATE);
+SharedPreferences.Editor editor = prefs.edit();
+editor.putString("username", "Ajith");
+editor.`,blank:"apply",after:`();`,
+    options:["save","commit","apply","store"],
+    ans:"apply",
+    exp:"editor.apply() saves preferences asynchronously (non-blocking). Preferred over commit()."
+  },
+  {
+    title:"SQLite — Insert a Row",
+    before:`ContentValues values = new ContentValues();
+values.put("name", "Alice");
+values.put("mark", 95);
+db.`,blank:"insert",after:`("students", null, values);`,
+    options:["add","insert","put","insertRow"],
+    ans:"insert",
+    exp:"db.insert(tableName, nullColumnHack, ContentValues) inserts a new row into the SQLite table."
+  },
+  {
+    title:"RecyclerView — Bind Data",
+    before:`@Override
+public void `,blank:"onBindViewHolder",after:`(ViewHolder holder, int position) {
+    holder.nameText.setText(data.get(position));
+}`,
+    options:["bindView","onCreateViewHolder","onBindViewHolder","updateHolder"],
+    ans:"onBindViewHolder",
+    exp:"onBindViewHolder() is called for each visible item — you set data on the ViewHolder's views here."
+  },
+];
+
+const WORD_SEARCH_WORDS = [
+  'ACTIVITY','FRAGMENT','WEBVIEW','SQLITE','CURSOR','LAYOUT',
+  'ADAPTER','SPINNER','INTENT','GLIDE','VIEWGROUP','BUNDLE'
+];
+const FIRST_REVEAL_WORD = 'ACTIVITY';
+
+// ============ STATE ============
+let mcqIdx=0, mcqScore=0, mcqAnswered=false;
+let tfIdx=0, tfScore=0;
+let fcIdx=0, fcFlipped=false;
+let matchSelected=null, matchPairs=[], matchScore=0, matchTotal=0, matchAttempts=0;
+let puzzleScore=0;
+let puzzleGrid=[];
+let puzzlePlacements=[];
+let puzzleFoundWords=new Set();
+let puzzleStartCell=null;
+let puzzleRevealUsed=false;
+let codeIdx=0, codeScore=0, codeAnswered=false;
+const globalScores={mcq:null,tf:null,match:null,puzzle:null,code:null};
+
+// ============ UTILS ============
+function showSection(id){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav-btn')[['home','mcq','tf','flash','match','puzzle','code','scores'].indexOf(id)].classList.add('active');
+  window.scrollTo(0,0);
+  if(id==='scores') renderScores();
+}
+
+function showToast(msg, type='success'){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='toast '+type+' show';
+  setTimeout(()=>t.classList.remove('show'),2000);
+}
+
+function setTheme(theme){
+  const modeBtn=document.getElementById('mode-toggle');
+  document.body.setAttribute('data-theme',theme);
+  localStorage.setItem('uiTheme',theme);
+  modeBtn.textContent=theme==='light'?'🌙 DARK':'☀ LIGHT';
+}
+
+function toggleTheme(){
+  const current=document.body.getAttribute('data-theme')||'dark';
+  setTheme(current==='dark'?'light':'dark');
+}
+
+function initTheme(){
+  const saved=localStorage.getItem('uiTheme');
+  if(saved==='light' || saved==='dark'){
+    setTheme(saved);
+    return;
+  }
+  const prefersLight=window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+  setTheme(prefersLight?'light':'dark');
+}
+
+// ============ MCQ ============
+function renderMCQ(){
+  const q=MCQ[mcqIdx];
+  document.getElementById('mcq-counter').textContent=`QUESTION ${mcqIdx+1} / ${MCQ.length}`;
+  document.getElementById('mcq-progress').style.width=((mcqIdx/MCQ.length)*100)+'%';
+  document.getElementById('mcq-next').style.display='none';
+  mcqAnswered=false;
+  document.getElementById('mcq-area').innerHTML=`
+    <div class="card">
+      <div class="q-number">Q${mcqIdx+1} of ${MCQ.length}</div>
+      <div class="q-text">${q.q}</div>
+      <div class="options">
+        ${q.opts.map((o,i)=>`<button class="opt-btn" onclick="answerMCQ(${i})">
+          <span class="opt-label">${['A','B','C','D'][i]}</span>${o}</button>`).join('')}
+      </div>
+      <div class="explain" id="mcq-explain">${q.exp}</div>
+    </div>`;
+}
+
+function answerMCQ(i){
+  if(mcqAnswered) return;
+  mcqAnswered=true;
+  const q=MCQ[mcqIdx];
+  const btns=document.querySelectorAll('.opt-btn');
+  btns[q.ans].classList.add('correct');
+  if(i===q.ans){mcqScore++;showToast('✓ Correct!','success');}
+  else{btns[i].classList.add('wrong');showToast('✗ Wrong','error');}
+  btns.forEach(b=>b.disabled=true);
+  document.getElementById('mcq-explain').classList.add('show');
+  document.getElementById('mcq-next').style.display='inline-block';
+}
+
+function nextMCQ(){
+  mcqIdx++;
+  if(mcqIdx>=MCQ.length) showMCQResult();
+  else renderMCQ();
+}
+
+function showMCQResult(){
+  document.getElementById('mcq-area').style.display='none';
+  document.getElementById('mcq-next').style.display='none';
+  document.getElementById('mcq-counter').textContent='';
+  document.getElementById('mcq-progress').style.width='100%';
+  const r=document.getElementById('mcq-result');
+  r.style.display='block';
+  const pct=Math.round((mcqScore/MCQ.length)*100);
+  document.getElementById('mcq-final-score').textContent=`${mcqScore}/${MCQ.length}`;
+  document.getElementById('mcq-result-msg').textContent=pct>=80?'Excellent! You know your Android well 🎉':pct>=60?'Good effort! Review the explanations and try again.':'Keep studying — you\'ll get there!';
+  let badges='';
+  if(pct===100) badges+='<span class="badge badge-gold">PERFECT SCORE</span>';
+  if(pct>=80) badges+='<span class="badge badge-green">ANDROID PRO</span>';
+  if(mcqScore>0) badges+='<span class="badge badge-purple">COMPLETED</span>';
+  document.getElementById('mcq-badges').innerHTML=badges;
+  globalScores.mcq=`${mcqScore}/${MCQ.length}`;
+  document.getElementById('home-mcq').textContent=globalScores.mcq;
+}
+
+function restartMCQ(){
+  mcqIdx=0; mcqScore=0;
+  document.getElementById('mcq-area').style.display='block';
+  document.getElementById('mcq-result').style.display='none';
+  renderMCQ();
+}
+
+// ============ TRUE/FALSE ============
+function renderTF(){
+  const q=TF_DATA[tfIdx];
+  document.getElementById('tf-progress').style.width=((tfIdx/TF_DATA.length)*100)+'%';
+  document.getElementById('tf-area').innerHTML=`
+    <div class="tf-card">
+      <div style="font-family:var(--mono);font-size:10px;color:var(--muted);margin-bottom:12px">STATEMENT ${tfIdx+1} of ${TF_DATA.length}</div>
+      <div class="tf-statement">${q.stmt}</div>
+      <div class="tf-buttons">
+        <button class="tf-btn tf-true" onclick="answerTF(true)">TRUE</button>
+        <button class="tf-btn tf-false" onclick="answerTF(false)">FALSE</button>
+      </div>
+      <div class="explain" id="tf-explain">${q.exp}</div>
+    </div>`;
+}
+
+function answerTF(ans){
+  const q=TF_DATA[tfIdx];
+  const btns=document.querySelectorAll('.tf-btn');
+  btns.forEach(b=>b.disabled=true);
+  const correct=ans===q.ans;
+  if(correct){tfScore++;showToast('✓ Correct!','success');}
+  else showToast('✗ Wrong','error');
+  btns[0].classList.add(q.ans===true?(correct?'correct-ans':''):'wrong-ans');
+  btns[1].classList.add(q.ans===false?(correct?'correct-ans':''):'wrong-ans');
+  if(q.ans===true) btns[0].classList.add('correct-ans');
+  else btns[1].classList.add('correct-ans');
+  document.getElementById('tf-explain').classList.add('show');
+  setTimeout(()=>{
+    tfIdx++;
+    if(tfIdx>=TF_DATA.length) showTFResult();
+    else renderTF();
+  },1600);
+}
+
+function showTFResult(){
+  document.getElementById('tf-area').innerHTML='';
+  document.getElementById('tf-progress').style.width='100%';
+  const r=document.getElementById('tf-result');
+  r.style.display='block';
+  const pct=Math.round((tfScore/TF_DATA.length)*100);
+  document.getElementById('tf-final-score').textContent=`${tfScore}/${TF_DATA.length}`;
+  document.getElementById('tf-result-msg').textContent=pct>=80?'Great instincts! 🔥':pct>=60?'Not bad — review the tricky ones.':'Keep practicing!';
+  let badges='';
+  if(pct===100) badges+='<span class="badge badge-gold">FLAWLESS</span>';
+  if(pct>=60) badges+='<span class="badge badge-green">PASSED</span>';
+  badges+='<span class="badge badge-purple">COMPLETED</span>';
+  document.getElementById('tf-badges').innerHTML=badges;
+  globalScores.tf=`${tfScore}/${TF_DATA.length}`;
+  document.getElementById('home-tf').textContent=globalScores.tf;
+}
+
+function restartTF(){
+  tfIdx=0; tfScore=0;
+  document.getElementById('tf-result').style.display='none';
+  renderTF();
+}
+
+// ============ FLASHCARDS ============
+function renderFlash(){
+  const c=FLASHCARDS[fcIdx];
+  fcFlipped=false;
+  const fc=document.getElementById('flashcard');
+  fc.classList.remove('flipped');
+  document.getElementById('fc-front').textContent=c.front;
+  document.getElementById('fc-back').textContent=c.back;
+  document.getElementById('fc-counter').textContent=`${fcIdx+1} / ${FLASHCARDS.length}`;
+  renderDots();
+}
+
+function renderDots(){
+  document.getElementById('fc-dots').innerHTML=FLASHCARDS.map((_,i)=>
+    `<div style="width:8px;height:8px;border-radius:50%;background:${i===fcIdx?'var(--accent)':'var(--border)'};transition:background .2s"></div>`
+  ).join('');
+}
+
+function flipCard(){
+  fcFlipped=!fcFlipped;
+  document.getElementById('flashcard').classList.toggle('flipped',fcFlipped);
+}
+
+function nextCard(){fcIdx=(fcIdx+1)%FLASHCARDS.length;renderFlash();}
+function prevCard(){fcIdx=(fcIdx-1+FLASHCARDS.length)%FLASHCARDS.length;renderFlash();}
+
+// ============ MATCH GAME ============
+function newMatchRound(){
+  matchSelected=null; matchScore=0; matchAttempts=0;
+  const shuffled=[...MATCH_PAIRS].sort(()=>Math.random()-.5).slice(0,6);
+  matchPairs=shuffled;
+  matchTotal=shuffled.length;
+  document.getElementById('match-result').style.display='none';
+  renderMatchGrid();
+}
+
+function renderMatchGrid(){
+  const terms=matchPairs.map((p,i)=>({id:'t'+i,text:p.term,pair:i,type:'term'}));
+  const defs=matchPairs.map((p,i)=>({id:'d'+i,text:p.def,pair:i,type:'def'}));
+  const all=[...terms,...defs].sort(()=>Math.random()-.5);
+  document.getElementById('match-grid').innerHTML=all.map(item=>`
+    <div class="match-card" id="${item.id}" data-id="${item.id}" data-pair="${item.pair}" data-type="${item.type}" onclick="selectMatch(this)">
+      ${item.text}
+    </div>`).join('');
+  document.getElementById('match-status').textContent=`Match ${matchTotal} pairs — select a term, then its definition`;
+}
+
+function selectMatch(el){
+  if(el.classList.contains('matched')) return;
+  if(matchSelected===null){
+    if(matchSelected) document.getElementById(matchSelected)?.classList.remove('selected');
+    matchSelected=el.dataset.id;
+    el.classList.add('selected');
+  } else {
+    const prevEl=document.getElementById(matchSelected);
+    if(prevEl===el){el.classList.remove('selected');matchSelected=null;return;}
+    const prevType=prevEl.dataset.type, curType=el.dataset.type;
+    if(prevType===curType){
+      prevEl.classList.remove('selected');
+      el.classList.add('selected');
+      matchSelected=el.dataset.id;
+      return;
+    }
+    matchAttempts++;
+    if(prevEl.dataset.pair===el.dataset.pair){
+      prevEl.classList.remove('selected');prevEl.classList.add('matched');
+      el.classList.add('matched');matchScore++;matchSelected=null;
+      showToast('✓ Matched!','success');
+      if(matchScore===matchTotal){
+        document.getElementById('match-score').textContent=`${matchTotal}/${matchTotal}`;
+        document.getElementById('match-result').style.display='block';
+        globalScores.match=`${matchTotal}/${matchTotal}`;
+        document.getElementById('home-match').textContent=globalScores.match;
+      }
+    } else {
+      prevEl.classList.add('wrong-flash');el.classList.add('wrong-flash');
+      showToast('✗ No match','error');
+      setTimeout(()=>{
+        prevEl.classList.remove('selected','wrong-flash');
+        el.classList.remove('selected','wrong-flash');
+        matchSelected=null;
+      },500);
+    }
+    document.getElementById('match-status').textContent=`${matchScore}/${matchTotal} matched · ${matchAttempts} attempts`;
+  }
+}
+
+function checkMatch(){}
+
+// ============ PUZZLE ==========
+function randomLetter(){
+  const chars='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  return chars[Math.floor(Math.random()*chars.length)];
+}
+
+function newEmptyGrid(size){
+  return Array.from({length:size},()=>Array.from({length:size},()=>''));
+}
+
+function canPlaceWord(grid,word,row,col,dr,dc){
+  for(let i=0;i<word.length;i++){
+    const r=row+i*dr;
+    const c=col+i*dc;
+    if(r<0 || r>=12 || c<0 || c>=12) return false;
+    if(grid[r][c] && grid[r][c]!==word[i]) return false;
+  }
+  return true;
+}
+
+function placeWord(grid,word){
+  const dirs=[
+    [0,1],[1,0],[1,1],[-1,1],
+    [0,-1],[-1,0],[-1,-1],[1,-1]
+  ];
+  for(let attempt=0;attempt<350;attempt++){
+    const [dr,dc]=dirs[Math.floor(Math.random()*dirs.length)];
+    const row=Math.floor(Math.random()*12);
+    const col=Math.floor(Math.random()*12);
+    if(!canPlaceWord(grid,word,row,col,dr,dc)) continue;
+    const cells=[];
+    for(let i=0;i<word.length;i++){
+      const r=row+i*dr;
+      const c=col+i*dc;
+      grid[r][c]=word[i];
+      cells.push([r,c]);
+    }
+    return {word,cells};
+  }
+  return null;
+}
+
+function generateWordSearch(){
+  // Retry generation so all target words (including ACTIVITY) are guaranteed to exist.
+  for(let attempt=0;attempt<60;attempt++){
+    const grid=newEmptyGrid(12);
+    const placements=[];
+    let failed=false;
+    for(const raw of WORD_SEARCH_WORDS){
+      const word=raw.toUpperCase();
+      const placement=placeWord(grid,word);
+      if(!placement){
+        failed=true;
+        break;
+      }
+      placements.push(placement);
+    }
+    if(failed) continue;
+    for(let r=0;r<12;r++){
+      for(let c=0;c<12;c++){
+        if(!grid[r][c]) grid[r][c]=randomLetter();
+      }
+    }
+    return {grid,placements};
+  }
+
+  // Last-resort fallback (should be rare).
+  const fallbackGrid=newEmptyGrid(12);
+  const fallbackPlacements=[];
+  WORD_SEARCH_WORDS.forEach(raw=>{
+    const placement=placeWord(fallbackGrid,raw.toUpperCase());
+    if(placement) fallbackPlacements.push(placement);
+  });
+  for(let r=0;r<12;r++){
+    for(let c=0;c<12;c++){
+      if(!fallbackGrid[r][c]) fallbackGrid[r][c]=randomLetter();
+    }
+  }
+  return {grid:fallbackGrid,placements:fallbackPlacements};
+}
+
+function renderPuzzle(){
+  const generated=generateWordSearch();
+  puzzleGrid=generated.grid;
+  puzzlePlacements=generated.placements;
+  puzzleFoundWords=new Set();
+  puzzleStartCell=null;
+  puzzleRevealUsed=false;
+  document.getElementById('puzzle-result').style.display='none';
+  document.getElementById('puzzle-next').style.display='none';
+  renderPuzzleBoard();
+  updatePuzzleMeta('Tap one letter, then tap another to form a straight word');
+  updatePuzzleProgress();
+  document.getElementById('puzzle-live-score').textContent=String(puzzleScore);
+}
+
+function updatePuzzleMeta(text){
+  const total=puzzlePlacements.length;
+  const found=puzzleFoundWords.size;
+  document.getElementById('puzzle-counter').textContent=`FOUND ${found} / ${total}`;
+  const meta=document.getElementById('puzzle-meta');
+  if(meta) meta.textContent=text;
+}
+
+function updatePuzzleProgress(){
+  const total=puzzlePlacements.length || 1;
+  const found=puzzleFoundWords.size;
+  document.getElementById('puzzle-progress').style.width=((found/total)*100)+'%';
+}
+
+function renderPuzzleBoard(){
+  const cellHtml=[];
+  for(let r=0;r<12;r++){
+    for(let c=0;c<12;c++){
+      cellHtml.push(`<button class="ws-cell" id="ws-${r}-${c}" onclick="tapPuzzleCell(${r},${c})">${puzzleGrid[r][c]}</button>`);
+    }
+  }
+  const wordHtml=puzzlePlacements.map(p=>`<span class="ws-word" id="ws-word-${p.word}">${p.word}</span>`).join('');
+  document.getElementById('puzzle-area').innerHTML=`
+    <div class="card">
+      <div class="q-number">Word Search Challenge</div>
+      <div class="puzzle-hint">Find words horizontally, vertically, or diagonally</div>
+      <div class="puzzle-meta" id="puzzle-meta"></div>
+      <div class="puzzle-actions">
+        <button class="btn btn-ghost" id="puzzle-hint-btn" onclick="revealPuzzleHint()">REVEAL ANSWER</button>
+      </div>
+      <div class="ws-grid" id="ws-grid">${cellHtml.join('')}</div>
+      <div class="ws-wordlist">${wordHtml}</div>
+    </div>`;
+}
+
+function getLineCells(start,end){
+  const dr=end.r-start.r;
+  const dc=end.c-start.c;
+  const stepR=dr===0?0:dr/Math.abs(dr);
+  const stepC=dc===0?0:dc/Math.abs(dc);
+  if(!(dr===0 || dc===0 || Math.abs(dr)===Math.abs(dc))) return [];
+  const length=Math.max(Math.abs(dr),Math.abs(dc))+1;
+  const cells=[];
+  for(let i=0;i<length;i++){
+    cells.push({r:start.r+i*stepR,c:start.c+i*stepC});
+  }
+  return cells;
+}
+
+function clearSelectedCells(){
+  document.querySelectorAll('.ws-cell.selected').forEach(el=>el.classList.remove('selected'));
+}
+
+function markCells(cells,className){
+  cells.forEach(({r,c})=>document.getElementById(`ws-${r}-${c}`)?.classList.add(className));
+}
+
+function clearRevealCells(){
+  document.querySelectorAll('.ws-cell.revealed').forEach(el=>el.classList.remove('revealed'));
+  document.getElementById('ws-grid')?.classList.remove('reveal-focus');
+}
+
+function tapPuzzleCell(r,c){
+  const cellEl=document.getElementById(`ws-${r}-${c}`);
+  if(cellEl.classList.contains('found')) return;
+  if(!puzzleStartCell){
+    puzzleStartCell={r,c};
+    clearSelectedCells();
+    cellEl.classList.add('selected');
+    updatePuzzleMeta('Now tap the last letter of a straight word');
+    return;
+  }
+
+  const cells=getLineCells(puzzleStartCell,{r,c});
+  clearSelectedCells();
+  if(cells.length===0){
+    puzzleStartCell=null;
+    showToast('Use straight lines only','error');
+    updatePuzzleMeta('Try again: horizontal, vertical, or diagonal');
+    return;
+  }
+
+  markCells(cells,'selected');
+  const word=cells.map(({r:rr,c:cc})=>puzzleGrid[rr][cc]).join('');
+  const reverse=word.split('').reverse().join('');
+  const hit=puzzlePlacements.find(p=>!puzzleFoundWords.has(p.word) && (p.word===word || p.word===reverse));
+  if(hit){
+    puzzleFoundWords.add(hit.word);
+    markCells(cells,'found');
+    clearSelectedCells();
+    document.getElementById(`ws-word-${hit.word}`)?.classList.add('done');
+    const gained=hit.word.length>=9?3:2;
+    puzzleScore+=gained;
+    document.getElementById('puzzle-live-score').textContent=String(puzzleScore);
+    showToast(`✓ ${hit.word} +${gained}`,'success');
+    updatePuzzleProgress();
+    const found=puzzleFoundWords.size;
+    const total=puzzlePlacements.length;
+    if(found===total){
+      showPuzzleResult();
+    } else {
+      updatePuzzleMeta(`Great! Found ${found}/${total}`);
+    }
+  } else {
+    showToast('Not a target word','error');
+    setTimeout(()=>clearSelectedCells(),250);
+    updatePuzzleMeta('Word not in list. Try another line.');
+  }
+  puzzleStartCell=null;
+}
+
+function revealPuzzleHint(){
+  if(puzzleRevealUsed){
+    showToast('Reveal already used on this grid','error');
+    return;
+  }
+  const activityPlacement=puzzlePlacements.find(p=>p.word===FIRST_REVEAL_WORD && !puzzleFoundWords.has(p.word));
+  const target=activityPlacement || puzzlePlacements.find(p=>!puzzleFoundWords.has(p.word));
+  if(!target) return;
+  puzzleRevealUsed=true;
+  puzzleFoundWords.add(target.word);
+  clearRevealCells();
+  document.getElementById('ws-grid')?.classList.add('reveal-focus');
+  markCells(target.cells,'revealed');
+  markCells(target.cells,'found');
+  document.getElementById(`ws-word-${target.word}`)?.classList.add('done');
+  showToast(`Answer revealed on grid: ${target.word}`,'success');
+  updatePuzzleProgress();
+  const found=puzzleFoundWords.size;
+  const total=puzzlePlacements.length;
+  if(found===total) showPuzzleResult();
+  else updatePuzzleMeta(`Reveal used. Found ${found}/${total}`);
+}
+
+function showPuzzleResult(){
+  const total=puzzlePlacements.length;
+  const maxScore=total*3;
+  const pct=Math.round((puzzleScore/Math.max(1,maxScore))*100);
+  document.getElementById('puzzle-final-score').textContent=`${puzzleScore}/${maxScore}`;
+  document.getElementById('puzzle-result-msg').textContent=pct>=80?'Excellent word search skills!':pct>=60?'Good run - try another grid for a higher score.':'Keep practicing your word spotting.';
+  document.getElementById('puzzle-result').style.display='block';
+  document.getElementById('puzzle-next').style.display='inline-block';
+  globalScores.puzzle=`${puzzleScore}/${maxScore}`;
+  document.getElementById('home-puzzle').textContent=globalScores.puzzle;
+}
+
+function newPuzzleGrid(){
+  renderPuzzle();
+}
+
+function restartPuzzle(){
+  puzzleScore=0;
+  document.getElementById('puzzle-live-score').textContent='0';
+  newPuzzleGrid();
+}
+
+// ============ CODE FILL ============
+function renderCode(){
+  if(codeIdx>=CODE_QUESTIONS.length){showCodeResult();return;}
+  const q=CODE_QUESTIONS[codeIdx];
+  codeAnswered=false;
+  document.getElementById('code-next').style.display='none';
+  document.getElementById('code-counter').textContent=`PUZZLE ${codeIdx+1} / ${CODE_QUESTIONS.length}`;
+  const shuffled=[...q.options].sort(()=>Math.random()-.5);
+  document.getElementById('code-area').innerHTML=`
+    <div class="card">
+      <div class="q-number">${q.title}</div>
+      <div class="code-block" id="code-display">${q.before}<span class="code-blank" id="code-blank">_____</span>${q.after}</div>
+      <div style="font-family:var(--mono);font-size:11px;color:var(--muted);margin-bottom:10px;letter-spacing:.08em">CHOOSE THE CORRECT KEYWORD:</div>
+      <div class="blank-options">
+        ${shuffled.map(o=>`<button class="blank-opt" onclick="fillCode('${o}')">${o}</button>`).join('')}
+      </div>
+      <div class="explain" id="code-explain">${q.exp}</div>
+    </div>`;
+}
+
+function fillCode(val){
+  if(codeAnswered) return;
+  const q=CODE_QUESTIONS[codeIdx];
+  codeAnswered=true;
+  const blank=document.getElementById('code-blank');
+  blank.textContent=val;
+  const btns=document.querySelectorAll('.blank-opt');
+  btns.forEach(b=>{b.disabled=true;if(b.textContent===val)b.style.color='var(--accent)';});
+  if(val===q.ans){
+    codeScore++;blank.style.color='var(--success)';blank.style.borderColor='var(--success)';
+    showToast('✓ Correct!','success');
+  } else {
+    blank.style.color='var(--error)';blank.style.borderColor='var(--error)';
+    // show correct
+    btns.forEach(b=>{if(b.textContent===q.ans)b.style.color='var(--success)';});
+    showToast('✗ Wrong','error');
+  }
+  document.getElementById('code-explain').classList.add('show');
+  document.getElementById('code-next').style.display='inline-block';
+}
+
+function nextCode(){codeIdx++;renderCode();}
+
+function showCodeResult(){
+  document.getElementById('code-area').innerHTML='';
+  document.getElementById('code-next').style.display='none';
+  document.getElementById('code-counter').textContent='';
+  document.getElementById('code-result').style.display='block';
+  const pct=Math.round((codeScore/CODE_QUESTIONS.length)*100);
+  document.getElementById('code-final-score').textContent=`${codeScore}/${CODE_QUESTIONS.length}`;
+  document.getElementById('code-result-msg').textContent=pct>=80?'You can write Android code! 💪':pct>=60?'Getting there — practice more.':'Review the code examples in the slides.';
+  globalScores.code=`${codeScore}/${CODE_QUESTIONS.length}`;
+  document.getElementById('home-code').textContent=globalScores.code;
+}
+
+function restartCode(){
+  codeIdx=0; codeScore=0;
+  document.getElementById('code-result').style.display='none';
+  renderCode();
+}
+
+// ============ SCORES ============
+function renderScores(){
+  const items=[
+    {label:'MCQ Quiz (25 questions)',key:'mcq',icon:'🧠'},
+    {label:'True/False (15 statements)',key:'tf',icon:'⚡'},
+    {label:'Match Game',key:'match',icon:'🎯'},
+    {label:'Puzzle Word Search (12x12 grid)',key:'puzzle',icon:'🧩'},
+    {label:'Code Fill (5 puzzles)',key:'code',icon:'💻'},
+  ];
+  document.getElementById('scores-list').innerHTML=items.map((item,i)=>`
+    <div class="lb-row">
+      <div class="lb-rank ${i===0?'first':i===1?'second':i===2?'third':''}">${['🥇','🥈','🥉'][i] || (i+1)}</div>
+      <div style="font-size:18px">${item.icon}</div>
+      <div class="lb-name">${item.label}</div>
+      <div class="lb-score">${globalScores[item.key]||'—'}</div>
+    </div>`).join('')+`
+    <div style="margin-top:20px;padding:16px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;font-family:var(--mono);font-size:12px;color:var(--muted)">
+      Complete all activities to see your full score summary.
+    </div>`;
+}
+
+// ============ KEYBOARD ============
+document.addEventListener('keydown',e=>{
+  const activeSection=document.querySelector('.section.active').id;
+  if(activeSection==='flash'){
+    if(e.key==='ArrowRight') nextCard();
+    else if(e.key==='ArrowLeft') prevCard();
+    else if(e.key===' '){e.preventDefault();flipCard();}
+  }
+});
+
+// ============ INIT ============
+initTheme();
+renderMCQ();
+renderTF();
+renderFlash();
+newMatchRound();
+renderPuzzle();
+renderCode();
+</script>
+</body>
+</html>
