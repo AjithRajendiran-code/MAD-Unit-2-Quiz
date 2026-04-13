@@ -47,6 +47,7 @@ body[data-theme='light'] {
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;overflow-x:hidden}
+body{padding-bottom:72px}
 
 /* BACKGROUND GRID */
 body::before{
@@ -191,6 +192,9 @@ nav{position:sticky;top:0;z-index:100;background:var(--nav-bg);backdrop-filter:b
 .toast.show{transform:translateY(0);opacity:1}
 .toast.success{border-color:var(--success);color:var(--success)}
 .toast.error{border-color:var(--error);color:var(--error)}
+
+.site-footer{position:fixed;left:0;right:0;bottom:0;z-index:120;background:linear-gradient(90deg,rgba(0,229,160,0.18),rgba(124,111,247,0.16),rgba(255,217,61,0.18));border-top:1px solid rgba(255,255,255,0.12);backdrop-filter:blur(14px);padding:14px 18px;text-align:center}
+.site-footer span{display:inline-block;font-family:var(--mono);font-size:12px;letter-spacing:.08em;font-weight:700;background:linear-gradient(90deg,#00e5a0,#7c6ff7,#ffd93d);-webkit-background-clip:text;background-clip:text;color:transparent}
 
 @keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 .section.active .card,.section.active .flashcard-scene,.section.active .tf-card{animation:fadeIn .3s ease}
@@ -1133,5 +1137,8 @@ newMatchRound();
 renderPuzzle();
 renderCode();
 </script>
+<footer class="site-footer">
+  <span>Ajith Rajendiran || Christ academy Insitute for Advanced Studies</span>
+</footer>
 </body>
 </html>
